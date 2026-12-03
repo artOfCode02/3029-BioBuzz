@@ -89,60 +89,7 @@ public class AutoDrive extends LinearOpMode {
             robot.bl.setTargetPosition(robot.bl.getCurrentPosition() + newTargetY - newTargetX);
             robot.br.setTargetPosition(robot.br.getCurrentPosition() + newTargetY + newTargetX);
 
-            // Turn on RUN_TO_POSITION
-            robot.fl.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            robot.fr.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            robot.bl.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            robot.br.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-
-            // Reset the timeout time and start motion
-            runtime.reset();
-            robot.fl.setPower(Math.abs(speed));
-            robot.fr.setPower(Math.abs(speed));
-            robot.bl.setPower(Math.abs(speed));
-            robot.br.setPower(Math.abs(speed));
-
-            // keep looping while we are still active, and there is time left, and both motors are running.
-            // Note: We use (isBusy() && isBusy()) in the loop test, which means that when EITHER motor hits
-            // its target position, the motion will stop.  This is "safer" in the event that the robot will
-            // always end the motion as soon as possible.
-            // However, if you require that BOTH motors have finished their moves before the robot continues
-            // onto the next step, use (isBusy() || isBusy()) in the loop test.
-            boolean motorsBusy = (robot.fl.isBusy() && robot.fr.isBusy()) && (robot.bl.isBusy() && robot.br.isBusy());
-            while (opModeIsActive() &&
-                    (runtime.seconds() < timeoutS) &&
-                    (motorsBusy)) {
-                // Update motorsBusy
-                motorsBusy = (robot.fl.isBusy() && robot.fr.isBusy()) && (robot.bl.isBusy() && robot.br.isBusy());
-
-                // Display it for the driver.
-                telemetry.addData("Running to: ",  "FL: %d, FR: %d, BL: %d, BR: %d",
-                        robot.fl.getTargetPosition(),
-                        robot.fr.getTargetPosition(),
-                        robot.bl.getTargetPosition(),
-                        robot.br.getTargetPosition());
-                telemetry.addData("Currently at",  "FL: %d, FR: %d, BL: %d, BR: %d",
-                        robot.fl.getCurrentPosition(),
-                        robot.fr.getCurrentPosition(),
-                        robot.bl.getCurrentPosition(),
-                        robot.br.getCurrentPosition());
-                telemetry.update();
-            }
-
-            // Stop all motion
-            robot.fl.setPower(0);
-            robot.fr.setPower(0);
-            robot.bl.setPower(0);
-            robot.br.setPower(0);
-
-            // Turn off RUN_TO_POSITION
-            robot.fl.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-            robot.fr.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-            robot.bl.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-            robot.br.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-
-            // Pause after action
-            sleep(250);
+            RunToTarget(robot, speed, timeoutS);
         }
     }
 
@@ -158,122 +105,71 @@ public class AutoDrive extends LinearOpMode {
         if (opModeIsActive()) {
             // Determine new target position, then pass it to the robot
             // Arc Length Formula: L = rθ
-            newTargetL = (int)((TURN_RADIUS) * (-angleRadCW * (PI / 2)));
-            newTargetR = (int)((TURN_RADIUS) * (angleRadCW * (PI / 2)));
+            newTargetL = (int)(TURN_RADIUS *  angleRadCW * COUNTS_PER_INCH);
+            newTargetR = (int)(TURN_RADIUS * -angleRadCW * COUNTS_PER_INCH);
             robot.fl.setTargetPosition(robot.fl.getCurrentPosition() + newTargetL);
             robot.fr.setTargetPosition(robot.fr.getCurrentPosition() + newTargetR);
             robot.bl.setTargetPosition(robot.bl.getCurrentPosition() + newTargetL);
             robot.br.setTargetPosition(robot.br.getCurrentPosition() + newTargetR);
 
-            // Turn On RUN_TO_POSITION
-            robot.fl.setMode(DcMotorEx.RunMode.RUN_TO_POSITION);
-            robot.fr.setMode(DcMotorEx.RunMode.RUN_TO_POSITION);
-            robot.bl.setMode(DcMotorEx.RunMode.RUN_TO_POSITION);
-            robot.br.setMode(DcMotorEx.RunMode.RUN_TO_POSITION);
-
-            // Reset timeout and start motion
-            runtime.reset();
-            robot.fl.setPower(Math.abs(speed));
-            robot.fr.setPower(Math.abs(speed));
-            robot.bl.setPower(Math.abs(speed));
-            robot.br.setPower(Math.abs(speed));
-
-            // keep looping while we are still active, and there is time left, and both motors are running.
-            // Note: We use (isBusy() && isBusy()) in the loop test, which means that when EITHER motor hits
-            // its target position, the motion will stop.  This is "safer" in the event that the robot will
-            // always end the motion as soon as possible.
-            // However, if you require that BOTH motors have finished their moves before the robot continues
-            // onto the next step, use (isBusy() || isBusy()) in the loop test.
-            boolean motorsBusy = (robot.fl.isBusy() && robot.fr.isBusy()) && (robot.bl.isBusy() && robot.br.isBusy());
-            while (opModeIsActive() &&
-                    (runtime.seconds() < timeoutS) &&
-                    (motorsBusy)) {
-                // Update motorsBusy
-                motorsBusy = (robot.fl.isBusy() && robot.fr.isBusy()) && (robot.bl.isBusy() && robot.br.isBusy());
-
-                // Display it for the driver.
-                telemetry.addData("Running to: ",  "FL: %d, FR: %d, BL: %d, BR: %d",
-                        robot.fl.getTargetPosition(),
-                        robot.fr.getTargetPosition(),
-                        robot.bl.getTargetPosition(),
-                        robot.br.getTargetPosition());
-                telemetry.addData("Currently at",  "FL: %d, FR: %d, BL: %d, BR: %d",
-                        robot.fl.getCurrentPosition(),
-                        robot.fr.getCurrentPosition(),
-                        robot.bl.getCurrentPosition(),
-                        robot.br.getCurrentPosition());
-                telemetry.update();
-            }
-
-            // Stop all motion
-            robot.fl.setPower(0);
-            robot.fr.setPower(0);
-            robot.bl.setPower(0);
-            robot.br.setPower(0);
-
-            // Turn off RUN_TO_POSITION
-            robot.fl.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-            robot.fr.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-            robot.bl.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-            robot.br.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-
-            // Pause after action
-            sleep(250);
+            RunToTarget(robot, speed, timeoutS);
         }
     }
 
-    // Deprecated function
-    /*
-    public void encoderDrive(double speed,
-                             double leftInches, double rightInches,
-                             double timeoutS) {
-        int newLeftTarget;
-        int newRightTarget;
+    public void RunToTarget(Hardware robot, double speed, double timeoutS) {
+        // Turn on RUN_TO_POSITION
+        robot.fl.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        robot.fr.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        robot.bl.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        robot.br.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
-        // Ensure that the OpMode is still active
-        if (opModeIsActive()) {
+        // Reset the timeout time and start motion
+        runtime.reset();
+        robot.fl.setPower(Math.abs(speed));
+        robot.fr.setPower(Math.abs(speed));
+        robot.bl.setPower(Math.abs(speed));
+        robot.br.setPower(Math.abs(speed));
 
-            // Determine new target position, and pass to motor controller
-            newLeftTarget = leftDrive.getCurrentPosition() + (int)(leftInches * COUNTS_PER_INCH);
-            newRightTarget = rightDrive.getCurrentPosition() + (int)(rightInches * COUNTS_PER_INCH);
-            leftDrive.setTargetPosition(newLeftTarget);
-            rightDrive.setTargetPosition(newRightTarget);
+        // keep looping while we are still active, and there is time left, and both motors are running.
+        // Note: We use (isBusy() && isBusy()) in the loop test, which means that when EITHER motor hits
+        // its target position, the motion will stop.  This is "safer" in the event that the robot will
+        // always end the motion as soon as possible.
+        // However, if you require that BOTH motors have finished their moves before the robot continues
+        // onto the next step, use (isBusy() || isBusy()) in the loop test.
+        boolean motorsBusy = (robot.fl.isBusy() && robot.fr.isBusy()) && (robot.bl.isBusy() && robot.br.isBusy());
+        while (opModeIsActive() &&
+                (runtime.seconds() < timeoutS) &&
+                (motorsBusy)) {
+            // Update motorsBusy
+            motorsBusy = (robot.fl.isBusy() && robot.fr.isBusy()) && (robot.bl.isBusy() && robot.br.isBusy());
 
-            // Turn On RUN_TO_POSITION
-            leftDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            rightDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-
-            // reset the timeout time and start motion.
-            runtime.reset();
-            leftDrive.setPower(Math.abs(speed));
-            rightDrive.setPower(Math.abs(speed));
-
-            // keep looping while we are still active, and there is time left, and both motors are running.
-            // Note: We use (isBusy() && isBusy()) in the loop test, which means that when EITHER motor hits
-            // its target position, the motion will stop.  This is "safer" in the event that the robot will
-            // always end the motion as soon as possible.
-            // However, if you require that BOTH motors have finished their moves before the robot continues
-            // onto the next step, use (isBusy() || isBusy()) in the loop test.
-            while (opModeIsActive() &&
-                    (runtime.seconds() < timeoutS) &&
-                    (leftDrive.isBusy() && rightDrive.isBusy())) {
-
-                // Display it for the driver.
-                telemetry.addData("Running to",  " %7d :%7d", newLeftTarget,  newRightTarget);
-                telemetry.addData("Currently at",  " at %7d :%7d",
-                        leftDrive.getCurrentPosition(), rightDrive.getCurrentPosition());
-                telemetry.update();
-            }
-
-            // Stop all motion;
-            leftDrive.setPower(0);
-            rightDrive.setPower(0);
-
-            // Turn off RUN_TO_POSITION
-            leftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-            rightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
-            sleep(250);   // optional pause after each move.
+            // Display it for the driver.
+            telemetry.addData("Running to: ",  "FL: %d, FR: %d, BL: %d, BR: %d",
+                    robot.fl.getTargetPosition(),
+                    robot.fr.getTargetPosition(),
+                    robot.bl.getTargetPosition(),
+                    robot.br.getTargetPosition());
+            telemetry.addData("Currently at",  "FL: %d, FR: %d, BL: %d, BR: %d",
+                    robot.fl.getCurrentPosition(),
+                    robot.fr.getCurrentPosition(),
+                    robot.bl.getCurrentPosition(),
+                    robot.br.getCurrentPosition());
+            telemetry.update();
         }
-    }*/
+
+        // Stop all motion
+        robot.fl.setPower(0);
+        robot.fr.setPower(0);
+        robot.bl.setPower(0);
+        robot.br.setPower(0);
+
+        // Turn off RUN_TO_POSITION
+        robot.fl.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        robot.fr.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        robot.bl.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        robot.br.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+
+        // Pause after action
+        sleep(250);
+    }
 }
