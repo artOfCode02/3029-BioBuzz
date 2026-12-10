@@ -6,6 +6,12 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.Hardware;
 
+/** CONTROLS:
+ * GAMEPAD 1: MOVEMENT
+ * Strafe y/x = left stick
+ * Rotate = right stick
+ */
+
 @TeleOp
 public class TeleDrive extends LinearOpMode {
 
