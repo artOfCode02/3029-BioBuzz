@@ -31,8 +31,5 @@ public class Hardware {
         // Reverse left motors
         fl.setDirection(DcMotorSimple.Direction.REVERSE);
         fr.setDirection(DcMotorSimple.Direction.REVERSE);
-
-
     }
-
 }
